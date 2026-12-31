@@ -87,7 +87,7 @@ h1 { margin: 0; font-size: clamp(20px, 5vw, 25px); font-weight: 600; letter-spac
   flex-direction: column;
 }
 
-.month-headings, .month-column {
+.month-headings {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 3px;
@@ -111,7 +111,13 @@ h1 { margin: 0; font-size: clamp(20px, 5vw, 25px); font-weight: 600; letter-spac
   gap: 3px;
 }
 
-.month-column { grid-template-rows: repeat(31, minmax(0, 1fr)); min-width: 0; }
+.month-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(31, minmax(0, 1fr));
+  gap: 3px;
+  min-width: 0;
+}
 .pixel {
   position: relative;
   width: 100%;
