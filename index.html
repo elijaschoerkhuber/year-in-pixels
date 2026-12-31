@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#111310">
+    <meta name="description" content="Dein Jahr in Farben – ein privates, offlinefähiges Stimmungstagebuch.">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icon.svg">
+    <link rel="stylesheet" href="./styles.css">
+    <title>Year in Pixels</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">DEIN JAHR, EIN PIXEL PRO TAG</p>
+          <h1>Year in Pixels</h1>
+        </div>
+        <button class="today-button" id="today-button" type="button">How was today?</button>
+      </header>
+
+      <section class="year-controls" aria-label="Jahr auswählen">
+        <button class="year-arrow" id="previous-year" type="button" aria-label="Vorheriges Jahr">‹</button>
+        <h2 id="year-label" aria-live="polite"></h2>
+        <button class="year-arrow" id="next-year" type="button" aria-label="Nächstes Jahr">›</button>
+      </section>
+
+      <section class="calendar-card" aria-label="Jahresübersicht">
+        <div class="month-headings" id="month-headings"></div>
+        <div class="year-grid" id="year-grid" aria-label="Tage des Jahres"></div>
+      </section>
+
+      <footer class="app-footer">
+        <span id="storage-status" role="status" aria-live="polite">Deine Einträge bleiben auf diesem Gerät.</span>
+        <button class="text-button" id="data-button" type="button">Daten sichern</button>
+      </footer>
+    </main>
+
+    <dialog class="entry-dialog" id="entry-dialog" aria-labelledby="entry-title">
+      <form method="dialog" class="dialog-close-form">
+        <button class="close-button" type="submit" aria-label="Schließen">×</button>
+      </form>
+      <div class="entry-content">
+        <p class="eyebrow">EIN PIXEL FÜR DIESEN TAG</p>
+        <h2 id="entry-title"></h2>
+        <p class="section-label">Wie hat sich der Tag angefühlt?</p>
+        <div class="palette" id="palette" role="group" aria-label="Stimmung auswählen"></div>
+        <div class="scale-labels" aria-hidden="true"><span>rough</span><span>great</span></div>
+        <label class="field-label" for="emoji-select">Emoji <span>optional</span></label>
+        <select id="emoji-select">
+          <option value="">Kein Emoji</option>
+          <option value="😊">😊</option>
+          <option value="🥰">🥰</option>
+          <option value="😌">😌</option>
+          <option value="😴">😴</option>
+          <option value="😐">😐</option>
+          <option value="😔">😔</option>
+          <option value="😢">😢</option>
+          <option value="😤">😤</option>
+          <option value="🎉">🎉</option>
+          <option value="❤️">❤️</option>
+          <option value="🌿">🌿</option>
+        </select>
+        <label class="field-label" for="note-input">Notiz <span>optional</span></label>
+        <textarea id="note-input" rows="3" maxlength="5000" placeholder="Was möchtest du festhalten?"></textarea>
+        <p class="save-status" id="save-status" aria-live="polite"></p>
+        <button class="done-button" id="done-button" type="button">Fertig</button>
+      </div>
+    </dialog>
+
+    <dialog class="data-dialog" id="data-dialog" aria-labelledby="data-title">
+      <form method="dialog" class="dialog-close-form">
+        <button class="close-button" type="submit" aria-label="Schließen">×</button>
+      </form>
+      <div class="entry-content">
+        <p class="eyebrow">DEINE DATEN GEHÖREN DIR</p>
+        <h2 id="data-title">Daten sichern</h2>
+        <p class="data-description">Einträge werden nur auf diesem Gerät gespeichert. Exportiere regelmäßig eine Sicherung als JSON-Datei.</p>
+        <button class="done-button" id="export-button" type="button">JSON exportieren</button>
+        <label class="import-button" for="import-file">Sicherung importieren</label>
+        <input id="import-file" type="file" accept="application/json,.json">
+        <p class="save-status" id="data-status" role="status" aria-live="polite"></p>
+      </div>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
