@@ -29,7 +29,7 @@ const elements = {
   entryDialog: document.querySelector("#entry-dialog"),
   entryTitle: document.querySelector("#entry-title"),
   palette: document.querySelector("#palette"),
-  emoji: document.querySelector("#emoji-select"),
+  emoji: document.querySelector("#emoji-input"),
   note: document.querySelector("#note-input"),
   saveStatus: document.querySelector("#save-status"),
   doneButton: document.querySelector("#done-button"),
@@ -323,18 +323,16 @@ elements.doneButton.addEventListener("click", async () => {
   await saveOptionalFields(selectedDate, elements.emoji.value, elements.note.value);
   elements.entryDialog.close();
 });
-elements.emoji.addEventListener("change", () => {
-  clearTimeout(noteSaveTimer);
-  void saveOptionalFields(selectedDate, elements.emoji.value, elements.note.value);
-});
-elements.note.addEventListener("input", () => {
+function scheduleOptionalSave() {
   elements.saveStatus.textContent = "Speichert …";
   clearTimeout(noteSaveTimer);
   const date = selectedDate;
   const emoji = elements.emoji.value;
   const note = elements.note.value;
   noteSaveTimer = setTimeout(() => void saveOptionalFields(date, emoji, note), 350);
-});
+}
+elements.emoji.addEventListener("input", scheduleOptionalSave);
+elements.note.addEventListener("input", scheduleOptionalSave);
 elements.dataButton.addEventListener("click", () => {
   elements.dataStatus.textContent = "";
   elements.dataDialog.showModal();

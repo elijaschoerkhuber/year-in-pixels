@@ -8,7 +8,7 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="./icon.svg">
-    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./styles.css?v=3">
     <title>Year in Pixels</title>
   </head>
   <body>
@@ -48,21 +48,8 @@
         <p class="section-label">Wie hat sich der Tag angefühlt?</p>
         <div class="palette" id="palette" role="group" aria-label="Stimmung auswählen"></div>
         <div class="scale-labels" aria-hidden="true"><span>rough</span><span>great</span></div>
-        <label class="field-label" for="emoji-select">Emoji <span>optional</span></label>
-        <select id="emoji-select">
-          <option value="">Kein Emoji</option>
-          <option value="😊">😊</option>
-          <option value="🥰">🥰</option>
-          <option value="😌">😌</option>
-          <option value="😴">😴</option>
-          <option value="😐">😐</option>
-          <option value="😔">😔</option>
-          <option value="😢">😢</option>
-          <option value="😤">😤</option>
-          <option value="🎉">🎉</option>
-          <option value="❤️">❤️</option>
-          <option value="🌿">🌿</option>
-        </select>
+        <label class="field-label" for="emoji-input">Emoji <span>optional · frei eingeben</span></label>
+        <input id="emoji-input" type="text" maxlength="32" autocomplete="off" placeholder="z. B. 🏔️ oder 🚲">
         <label class="field-label" for="note-input">Notiz <span>optional</span></label>
         <textarea id="note-input" rows="3" maxlength="5000" placeholder="Was möchtest du festhalten?"></textarea>
         <p class="save-status" id="save-status" aria-live="polite"></p>
@@ -85,6 +72,6 @@
       </div>
     </dialog>
 
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./app.js?v=3"></script>
   </body>
 </html>
