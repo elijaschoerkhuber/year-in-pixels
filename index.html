@@ -8,7 +8,7 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="./icon.svg">
-    <link rel="stylesheet" href="./styles.css?v=3">
+    <link rel="stylesheet" href="./styles.css?v=4">
     <title>Year in Pixels</title>
   </head>
   <body>
@@ -34,7 +34,14 @@
 
       <footer class="app-footer">
         <span id="storage-status" role="status" aria-live="polite">Deine Einträge bleiben auf diesem Gerät.</span>
-        <button class="text-button" id="data-button" type="button">Daten sichern</button>
+        <div class="menu-wrap">
+          <button class="menu-button" id="menu-button" type="button" aria-label="Menü öffnen" aria-haspopup="menu" aria-expanded="false">⋯</button>
+          <div class="overflow-menu" id="overflow-menu" role="menu" aria-label="Weitere Optionen" hidden>
+            <button class="menu-item" id="data-button" type="button" role="menuitem">Daten sichern</button>
+            <button class="menu-item" id="theme-button" type="button" role="menuitem">White Mode</button>
+            <button class="menu-item" id="png-button" type="button" role="menuitem">Als PNG exportieren</button>
+          </div>
+        </div>
       </footer>
     </main>
 
@@ -72,6 +79,23 @@
       </div>
     </dialog>
 
-    <script type="module" src="./app.js?v=3"></script>
+    <dialog class="data-dialog" id="png-dialog" aria-labelledby="png-title">
+      <form method="dialog" class="dialog-close-form">
+        <button class="close-button" type="submit" aria-label="Schließen">×</button>
+      </form>
+      <div class="entry-content">
+        <p class="eyebrow">DEIN JAHR ZUM TEILEN</p>
+        <h2 id="png-title">Als PNG exportieren</h2>
+        <label class="field-label" for="png-format">Bildformat</label>
+        <select id="png-format">
+          <option value="9:16">9:16 · Story</option>
+          <option value="4:5">4:5 · Feed</option>
+        </select>
+        <p class="save-status" id="png-status" role="status" aria-live="polite"></p>
+        <button class="done-button" id="png-export-button" type="button">PNG speichern</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="./app.js?v=4"></script>
   </body>
 </html>

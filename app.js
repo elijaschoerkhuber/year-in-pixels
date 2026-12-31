@@ -34,11 +34,19 @@ const elements = {
   saveStatus: document.querySelector("#save-status"),
   doneButton: document.querySelector("#done-button"),
   storageStatus: document.querySelector("#storage-status"),
+  menuButton: document.querySelector("#menu-button"),
+  overflowMenu: document.querySelector("#overflow-menu"),
   dataButton: document.querySelector("#data-button"),
+  themeButton: document.querySelector("#theme-button"),
+  pngButton: document.querySelector("#png-button"),
   dataDialog: document.querySelector("#data-dialog"),
   exportButton: document.querySelector("#export-button"),
   importFile: document.querySelector("#import-file"),
   dataStatus: document.querySelector("#data-status"),
+  pngDialog: document.querySelector("#png-dialog"),
+  pngFormat: document.querySelector("#png-format"),
+  pngStatus: document.querySelector("#png-status"),
+  pngExportButton: document.querySelector("#png-export-button"),
 };
 
 let database;
@@ -263,6 +271,168 @@ function exportEntries() {
   elements.dataStatus.textContent = "Sicherung heruntergeladen.";
 }
 
+function closeMenu() {
+  elements.overflowMenu.hidden = true;
+  elements.menuButton.setAttribute("aria-expanded", "false");
+}
+
+function setTheme(theme, persist = true) {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f0f1eb" : "#111310";
+  elements.themeButton.textContent = theme === "light" ? "Dark Mode" : "White Mode";
+  if (!persist) return;
+  try {
+    localStorage.setItem("year-in-pixels-theme", theme);
+  } catch (error) {
+    elements.storageStatus.textContent = "Ansicht geändert, aber die Einstellung konnte nicht gespeichert werden.";
+    console.error(error);
+  }
+}
+
+function drawRoundedRect(context, x, y, width, height, radius) {
+  const r = Math.min(radius, width / 2, height / 2);
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.lineTo(x + width - r, y);
+  context.quadraticCurveTo(x + width, y, x + width, y + r);
+  context.lineTo(x + width, y + height - r);
+  context.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+  context.lineTo(x + r, y + height);
+  context.quadraticCurveTo(x, y + height, x, y + height - r);
+  context.lineTo(x, y + r);
+  context.quadraticCurveTo(x, y, x + r, y);
+  context.closePath();
+}
+
+function drawYearExport(context, width, height, year, light) {
+  const page = light ? "#f0f1eb" : "#111310";
+  const card = light ? "#ffffff" : "#1b1e19";
+  const border = light ? "#e0e2da" : "#282b25";
+  const foreground = light ? "#24271f" : "#f2f0e8";
+  const muted = light ? "#72756b" : "#c7c8bd";
+  const empty = light ? "#e4e6df" : "#393d36";
+  const future = light ? "#eff0eb" : "#262923";
+  const months = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+  const ratio = height / width;
+  const panelX = width * 0.05;
+  const panelY = height * 0.045;
+  const panelWidth = width * 0.9;
+  const panelBottom = height * (ratio > 1.6 ? 0.91 : 0.9);
+  const panelHeight = panelBottom - panelY;
+
+  context.fillStyle = page;
+  context.fillRect(0, 0, width, height);
+  drawRoundedRect(context, panelX, panelY, panelWidth, panelHeight, width * 0.045);
+  context.fillStyle = card;
+  context.fill();
+  context.strokeStyle = border;
+  context.lineWidth = 3;
+  context.stroke();
+
+  const gridX = panelX + panelWidth * 0.045;
+  const gridWidth = panelWidth * 0.91;
+  const columnGap = width * 0.008;
+  const cellWidth = (gridWidth - columnGap * 11) / 12;
+  const gridTop = panelY + panelHeight * 0.075;
+  const gridBottom = panelBottom - panelHeight * 0.028;
+  const rowGap = width * 0.006;
+  const cellHeight = (gridBottom - gridTop - rowGap * 30) / 31;
+
+  context.fillStyle = muted;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.font = `500 ${width * 0.027}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+  months.forEach((month, index) => {
+    const x = gridX + index * (cellWidth + columnGap) + cellWidth / 2;
+    context.fillText(month, x, panelY + panelHeight * 0.041);
+  });
+
+  for (let month = 0; month < 12; month += 1) {
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    for (let day = 1; day <= 31; day += 1) {
+      if (day > daysInMonth) continue;
+      const date = dateFromParts(year, month, day);
+      const entry = entryCache.get(date);
+      const x = gridX + month * (cellWidth + columnGap);
+      const y = gridTop + (day - 1) * (cellHeight + rowGap);
+      drawRoundedRect(context, x, y, cellWidth, cellHeight, Math.min(width * 0.009, cellHeight * 0.22));
+      context.fillStyle = entry?.mood !== null && entry?.mood !== undefined
+        ? MOODS[entry.mood].color
+        : date > currentDate ? future : empty;
+      context.fill();
+
+      if (date === currentDate) {
+        context.strokeStyle = foreground;
+        context.lineWidth = Math.max(3, width * 0.003);
+        context.stroke();
+      }
+
+      if (entry?.mood !== null && entry?.mood !== undefined && entry.emoji) {
+        context.fillStyle = foreground;
+        context.font = `${Math.min(cellHeight * 0.65, cellWidth * 0.38)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(entry.emoji, x + cellWidth / 2, y + cellHeight / 2, cellWidth - 4);
+      }
+    }
+  }
+
+  const legendY = panelBottom + height * 0.045;
+  const swatchSize = width * 0.027;
+  const swatchGap = width * 0.007;
+  context.font = `500 ${width * 0.021}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+  const roughWidth = context.measureText("rough").width;
+  const greatWidth = context.measureText("great").width;
+  const yearText = String(year);
+  const yearWidth = context.measureText(yearText).width;
+  const swatchesWidth = swatchSize * MOODS.length + swatchGap * (MOODS.length - 1);
+  const labelGap = width * 0.015;
+  const yearGap = width * 0.03;
+  const legendWidth = roughWidth + labelGap + swatchesWidth + labelGap + greatWidth + yearGap + yearWidth;
+  let cursor = (width - legendWidth) / 2;
+
+  context.fillStyle = muted;
+  context.textAlign = "left";
+  context.textBaseline = "middle";
+  context.fillText("rough", cursor, legendY + swatchSize / 2);
+  cursor += roughWidth + labelGap;
+  MOODS.forEach((mood, index) => {
+    const x = cursor + index * (swatchSize + swatchGap);
+    drawRoundedRect(context, x, legendY, swatchSize, swatchSize, width * 0.006);
+    context.fillStyle = mood.color;
+    context.fill();
+  });
+  cursor += swatchesWidth + labelGap;
+  context.fillStyle = muted;
+  context.fillText("great", cursor, legendY + swatchSize / 2);
+  cursor += greatWidth + yearGap;
+  context.fillText(yearText, cursor, legendY + swatchSize / 2);
+}
+
+async function exportYearPng(ratio) {
+  const width = 1080;
+  const height = ratio === "4:5" ? 1350 : 1920;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("PNG konnte nicht erstellt werden.");
+  drawYearExport(context, width, height, displayedYear, document.documentElement.dataset.theme === "light");
+  const blob = await new Promise((resolve, reject) => {
+    if (!canvas.toBlob) {
+      reject(new Error("PNG-Export wird von diesem Browser nicht unterstützt."));
+      return;
+    }
+    canvas.toBlob((image) => image ? resolve(image) : reject(new Error("PNG konnte nicht erstellt werden.")), "image/png");
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `year-in-pixels-${displayedYear}-${ratio.replace(":", "x")}.png`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function validateImport(payload) {
   if (!payload || payload.format !== "year-in-pixels" || payload.version !== 1 || !Array.isArray(payload.entries)) {
     throw new Error("Diese Datei ist keine gültige Year-in-Pixels-Sicherung.");
@@ -333,11 +503,45 @@ function scheduleOptionalSave() {
 }
 elements.emoji.addEventListener("input", scheduleOptionalSave);
 elements.note.addEventListener("input", scheduleOptionalSave);
+elements.menuButton.addEventListener("click", () => {
+  elements.overflowMenu.hidden = !elements.overflowMenu.hidden;
+  elements.menuButton.setAttribute("aria-expanded", String(!elements.overflowMenu.hidden));
+});
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".menu-wrap")) closeMenu();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !elements.overflowMenu.hidden) closeMenu();
+});
 elements.dataButton.addEventListener("click", () => {
+  closeMenu();
   elements.dataStatus.textContent = "";
   elements.dataDialog.showModal();
 });
+elements.themeButton.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  setTheme(theme);
+  closeMenu();
+});
+elements.pngButton.addEventListener("click", () => {
+  closeMenu();
+  elements.pngStatus.textContent = "";
+  elements.pngDialog.showModal();
+});
 elements.exportButton.addEventListener("click", exportEntries);
+elements.pngExportButton.addEventListener("click", async () => {
+  elements.pngExportButton.disabled = true;
+  elements.pngStatus.textContent = "Erstellt PNG …";
+  try {
+    await exportYearPng(elements.pngFormat.value);
+    elements.pngStatus.textContent = "PNG wurde erstellt.";
+  } catch (error) {
+    elements.pngStatus.textContent = error.message;
+    console.error(error);
+  } finally {
+    elements.pngExportButton.disabled = false;
+  }
+});
 elements.importFile.addEventListener("change", async () => {
   const [file] = elements.importFile.files || [];
   if (!file) return;
@@ -366,6 +570,13 @@ window.addEventListener("pointerup", () => { palettePointerDown = false; });
 window.addEventListener("pointercancel", () => { palettePointerDown = false; });
 
 async function start() {
+  try {
+    const savedTheme = localStorage.getItem("year-in-pixels-theme");
+    setTheme(savedTheme === "light" ? "light" : "dark", false);
+  } catch (error) {
+    setTheme("dark", false);
+    console.error("Darstellungseinstellung konnte nicht gelesen werden.", error);
+  }
   buildPalette();
   buildCalendar();
   try {
